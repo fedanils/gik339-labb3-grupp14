@@ -13,7 +13,7 @@ const PORT = process.env.PORT || 3000;
 // Hjälpare för id-generering (använd den i Uppgift 3)
 function nextId() {
   const n = tasks.length + 1;
-  return String(n).padStart(3, '0');
+  return String(n).padStart(3, "0");
 }
 
 //Fördefinierad array som simulerar lagring av uppgifter
@@ -34,11 +34,24 @@ const tasks = []; // ändra inte namnet på denna variabel
  * Konfigurera servern så att den kan ta emot data i JSON-format.
  * Skriv din kod här nedanför: ** */
 
+const express = require("express");
+const server = express();
+
+server.listen(PORT, () => {
+  console.log("Servern körs på port http://localhost:3000");
+});
+
+server.use(express.json());
+
 /* ** Uppgift 2:
  * Skapa endpointen GET /tasks.
  * Svaret ska bestå av hela tasks-arrayen, dvs. *alla* tasks.
  *
  * Skriv din kod här nedanför: ** */
+
+server.get("/tasks", (req, res) => {
+  res.json(tasks);
+});
 
 /* ** Uppgift 3:
  * Skapa endpointen POST /tasks. Den ska simulera att en ny uppgift (task) skapas,
@@ -53,9 +66,39 @@ const tasks = []; // ändra inte namnet på denna variabel
  *
  * Skriv din kod här nedanför: ** */
 
+server.post("/tasks", (req, res) => {
+  const body = req.body;
+
+  const newTask = {
+    id: nextId(),
+    title: body.title,
+    dueDate: body.dueDate,
+    done: false,
+  };
+
+  if (!body.title) {
+    return res.status(422).json("Måste ha en title!");
+  }
+
+  tasks.push(newTask);
+  res.status(201).json(newTask);
+  console.log("Uppgift har lagts till :-)");
+});
+
 /* ** Uppgift 4:
  * Skapa en GET-endpoint för att hämta *en* task.
  * Id för önskad task ska tas emot som en url-parameter.
  * Servern ska svara med den task som hittas, eller med en lämplig felkod om ingen task med det id:t finns.
  *
  * Skriv din kod här nedanför: ** */
+
+server.get("/tasks/:id", (req, res) => {
+  const id = req.params.id;
+  const task = tasks.find((item) => item.id === id);
+
+  if (!task) {
+    return res.status(404).json("Uppgiften med det ID hittades inte.");
+  }
+
+  res.status(200).json(task);
+});
